@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Mano</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:'Patrick Hand',cursive;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;overflow-x:hidden;color:#f1e2c2}
+.paper{background-color:#f2e3bf;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");box-shadow:inset 0 0 40px #8a5a2555}
+#env{position:relative;width:min(300px,82vw);height:200px;perspective:900px;animation:float 5s ease-out both;transition:transform .8s,opacity .8s;cursor:pointer}
+#env>div{position:absolute;inset:0}
+.back{background:#a9844f;border-radius:6px}
+#slip{inset:14px 14px 20px!important;z-index:2;transition:transform 1.3s ease}
+.front{background:#d3b27e;z-index:3;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
+#flap{z-index:4;transform-origin:top;transition:transform 1s,z-index 0s .5s}
+#flap i{position:absolute;inset:0;background:#c29d66;clip-path:polygon(0 0,100% 0,50% 60%)}
+#seal{position:absolute;z-index:5;left:calc(50% - 32px);top:88px;width:64px;height:64px;border-radius:47% 53% 50% 50%;background:radial-gradient(circle at 35% 30%,#c0392f,#6b0d0b);color:#f7cdb0;font-size:34px;display:grid;place-items:center;box-shadow:0 3px 8px #0009;transition:transform .7s,opacity .7s}
+#env.up{transform:translateY(-30px) scale(1.1)}
+.open #seal{transform:translateY(60px) rotate(50deg);opacity:0}
+.open #flap{transform:rotateX(180deg);z-index:1}
+.out #slip{transform:translateY(-130px)}
+#env.gone{opacity:0;transform:translateY(120px)}
+#hint{margin-top:50px;font-size:23px;min-height:30px;opacity:0;transition:opacity 1s}
+#hint.show{opacity:.85}
+#fold{display:none;width:min(320px,86vw);perspective:900px}
+#fold div{height:110px;position:relative;transition:transform 1.2s ease,filter 1.2s;border-bottom:1px solid #8a5a2544}
+#fold .t{transform-origin:bottom;transform:rotateX(-178deg);z-index:3;filter:brightness(.8)}
+#fold .b{transform-origin:top;transform:rotateX(178deg);z-index:2;filter:brightness(.8)}
+#fold .t.o,#fold .b.o{transform:none;filter:none}
+#letter{display:none;width:min(520px,100%);padding:34px 24px;color:#3b2615;font-size:23px;line-height:1.55;border-radius:3px;animation:in 1.2s both;position:relative}
+#letter::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 32.8%,#0002 33.2%,#fff5 33.6%,transparent 34%,transparent 66%,#0002 66.4%,#fff5 66.8%,transparent 67.2%)}
+#letter h1{font-weight:400;font-size:38px;margin-bottom:14px;color:#8d2019}
+#letter p{margin-bottom:16px}
+#last{display:block;margin:24px auto 0;position:relative;z-index:1;font:22px 'Patrick Hand',cursive;color:#8d2019;background:none;border:2px solid #8d2019;border-radius:30px;padding:6px 22px;cursor:pointer}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#wish{position:fixed;left:0;right:0;bottom:12vh;text-align:center;font-size:44px;color:#ffc2cf;opacity:0;transition:opacity 1.5s;pointer-events:none}
+@keyframes float{0%{transform:translate(0,-90vh) rotate(-20deg)}25%{transform:translate(70px,-60vh) rotate(16deg)}50%{transform:translate(-60px,-35vh) rotate(-13deg)}75%{transform:translate(35px,-12vh) rotate(8deg)}92%{transform:translate(-6px,4px) rotate(-3deg)}100%{transform:none}}
+@keyframes in{from{opacity:0;transform:scale(.92)}}
+
+#stage{perspective:1200px;position:relative}
+#env{animation:leaf 6s cubic-bezier(.35,.1,.45,1) both;filter:drop-shadow(0 8px 10px #0008)}
+.front{background:none;clip-path:none}
+.front i{position:absolute;inset:0;border-radius:6px}
+.front i:nth-child(1){background:linear-gradient(90deg,#d9ba86,#c5a16b);clip-path:polygon(0 0,52% 55%,0 100%)}
+.front i:nth-child(2){background:linear-gradient(270deg,#d9ba86,#c5a16b);clip-path:polygon(100% 0,48% 55%,100% 100%)}
+.front i:nth-child(3){background:linear-gradient(#e3c794,#c9a670);clip-path:polygon(0 100%,50% 46%,100% 100%)}
+#flap i{background:linear-gradient(#b8925a,#d1ae76)}
+.open #flap{transform:perspective(900px) rotateX(180deg)}
+#ground{position:absolute;left:-20%;right:-20%;bottom:-45px;height:60px;background:radial-gradient(closest-side,#000 25%,#3a2a18 55%,transparent);animation:land 6s ease-in both;transition:opacity 1s}
+#fold,#letter{width:min(420px,100%)}
+#fold{perspective:1200px;transform-style:preserve-3d}
+#fold .pan{height:var(--h);position:relative;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.4,0,.2,1);border:0;filter:none}
+#fold .face{position:absolute;inset:0;height:100%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:0;transition:none}
+#fold .rear{transform:rotateX(180deg)}
+#fold .face::after{content:"";position:absolute;inset:0;background:linear-gradient(#0004,transparent 14%,transparent 86%,#0004)}
+#fold .t{transform-origin:bottom;transform:rotateX(-179deg) translateZ(-2px)}
+#fold .b{transform-origin:top;transform:rotateX(179deg) translateZ(-1px)}
+#fold .pan.o{transform:none}
+.sheet{padding:34px 24px;color:#3b2615;font-size:23px;line-height:1.55}
+.sheet h1{font-weight:400;font-size:38px;margin-bottom:14px;color:#8d2019}
+.sheet p{margin-bottom:16px}
+.sheet .date{text-align:right;margin:0}
+#letter{overflow:hidden;animation:none;transition:max-height 2s ease,opacity 1.2s}
+@keyframes leaf{0%{transform:translate3d(0,-95vh,0) rotateX(50deg) rotateZ(-28deg)}18%{transform:translate3d(80px,-72vh,60px) rotateX(-35deg) rotateY(25deg) rotateZ(18deg)}38%{transform:translate3d(-75px,-52vh,-40px) rotateX(45deg) rotateY(-30deg) rotateZ(-16deg)}58%{transform:translate3d(55px,-30vh,40px) rotateX(-28deg) rotateY(20deg) rotateZ(12deg)}78%{transform:translate3d(-30px,-10vh,0) rotateX(22deg) rotateZ(-7deg)}92%{transform:translate3d(6px,5px,0) rotateX(-8deg) rotateZ(2deg)}100%{transform:none}}
+@keyframes land{0%{opacity:0;transform:scale(2)}100%{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div id="stage"><div id="ground"></div>
+<div id="env">
+  <div class="back"></div><div id="slip" class="paper"></div><div class="front"><i></i><i></i><i></i></div>
+  <div id="flap"><i></i></div><span id="seal">♥</span>
+</div></div>
+<div id="hint">Tap to pick it up</div>
+<div id="fold"></div>
+
+<article id="letter" class="paper sheet">
+<p class="date">1 January 2027</p>
+<h1>Mano ♥</h1>
+<p>Is saal koi gift tu ni dila saka, but ye ak choti si kooshish ki hai aap k liye.</p>
+<p>Pichla saal hamry relationship ka dosara saal tha aur hamry liye bara mushkil tha, lekin ye saal wo sab cheezain ni hoti. Ye saal hamary liye acha hoga aur khusiyo sy bhara saal hoga.</p>
+<p>Aur khusiya mein aap do ga, aapko zayada sy zayada time dy k, aap ka khayal rakh, bohat sara laad pyar dy k aur saari baatein maan k.</p>
+<p>Is ilawa mein aur b bara kuch khena chata hoon, lekin yaha jaga kam hai 😅</p>
+<p>Lekin ak baat zaroor kaho ga: aap baary pyary ho. Aap sy shoni moni na mein aaj tak koi ni dekhi, aur dekho ga b kaise, koi hai ni. Ye na smjhna makhan laga raha, i am serious.</p>
+<p>A butterfly doesn't know how beautiful her wings are, aur na aap. Aapki smile, wo b baari pyari hai, aur teeth ufffffffffffff, aur lips haaaaaye mein mar jawa.</p>
+<p>Aur baqi aap, aapki khubsoorati k mein misaal b ni dy sakta. Koi hai ni koi inni pyari cheez.</p>
+<p>Mein na ab apko mazeed thakana ni chata parha parha k. At end I would say k aap sy pyar na inna zayada shara hai, aur 15th January 2025 ko b tha. Tab kam tha shayad, ab us sy hazro guna zayada hai, aur 15th January 2027 tak aur zayada, aur har January tak pichli baar sy aur b zayada hoga aur hota rahy ga.</p>
+<p>Sirf aapka,<br>Umer ♥</p>
+<button id="last">One last thing ♥</button>
+</article>
+
+<canvas id="c"></canvas>
+
+<script>
+const $=id=>document.getElementById(id), env=$('env'), hint=$('hint'), fold=$('fold'), letter=$('letter');
+const later=(ms,f)=>setTimeout(f,ms);
+let step=0;
+const say=t=>{hint.textContent=t;hint.classList.add('show')};
+later(6000,()=>{step=1;say('Tap to pick it up')});
+
+function unfold(){
+  $('stage').remove();
+  letter.style.cssText='display:block;visibility:hidden';
+  const h=Math.min(170,Math.floor(innerHeight*.26));
+  fold.style.cssText='display:block;--h:'+h+'px';
+  ['t','m','b'].forEach((n,i)=>{
+    const pan=document.createElement('div');pan.className='pan '+n;
+    pan.innerHTML='<div class="face paper"><div class="sheet" style="margin-top:'+(-i*h)+'px">'+letter.innerHTML.replace(/<button.*button>/,'')+'</div></div>'+(n==='m'?'':'<div class="face rear paper"></div>');
+    fold.appendChild(pan);
+  });
+  letter.style.display='none';
+  later(600,()=>fold.querySelector('.t').classList.add('o'));
+  later(2100,()=>fold.querySelector('.b').classList.add('o'));
+  later(4300,()=>{
+    fold.remove();
+    letter.style.cssText='display:block;max-height:'+3*h+'px';
+    letter.offsetHeight;
+    letter.style.maxHeight=letter.scrollHeight+'px';
+    later(2100,()=>letter.style.maxHeight='none');
+  });
+}
+
+document.body.onclick=()=>{
+  if(step===1){step=0;env.style.animation='none';env.classList.add('up');$('ground').style.animation='none';$('ground').style.opacity=.4;hint.classList.remove('show');later(900,()=>{step=2;say('Tap to open it')});}
+  else if(step===2){
+    step=0;hint.remove();env.classList.add('open');$('ground').style.opacity=0;
+    later(1100,()=>env.classList.add('out'));
+    later(2600,()=>env.classList.add('gone'));
+    later(3400,unfold);
+  }
+};
+
+const c=$('c'), x=c.getContext('2d');
+let W,H,P=[],t0,phase=0,words=[];
+const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight;if(t0)words=[text(['Happy','New Year']),text(['I love you','Mano ♥'])]};
+addEventListener('resize',size);
+
+function sprite(col,star){
+  const s=document.createElement('canvas');s.width=s.height=32;
+  const g=s.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);
+  r.addColorStop(0,'#fff');r.addColorStop(.2,col);r.addColorStop(1,'transparent');
+  g.fillStyle=r;
+  if(star){g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,d=i%2?3:16;g.lineTo(16+d*Math.cos(a),16+d*Math.sin(a))}g.fill()}
+  else g.fillRect(0,0,32,32);
+  return s;
+}
+const S=['#ffc85a','#ff8f9e','#ffe9d0'].flatMap(k=>[sprite(k),sprite(k),sprite(k,true)]);
+
+function text(lines){
+  const o=document.createElement('canvas');o.width=W;o.height=H;
+  const g=o.getContext('2d'),f=f=>f+"px 'Patrick Hand', cursive";
+  let px=110;g.font=f(px);
+  px=Math.min(px,px*W*.9/Math.max(...lines.map(l=>g.measureText(l).width)));
+  g.font=f(px);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
+  lines.forEach((l,i)=>g.fillText(l,W/2,H*.45+(i-.5)*px*1.15));
+  const d=g.getImageData(0,0,W,H).data,pts=[];
+  for(let y=0;y<H;y+=3)for(let i=0;i<W;i+=3)if(d[(y*W+i)*4+3]>128)pts.push([i,y]);
+  return pts.sort(()=>Math.random()-.5);
+}
+
+$('last').onclick=async e=>{
+  e.stopPropagation();
+  $('last').onclick=null;
+  await Promise.race([document.fonts.load("80px 'Patrick Hand'"),new Promise(r=>later(1500,r))]).catch(()=>{});
+  size();
+  words=[text(['Happy','New Year']),text(['I love you','Mano ♥'])];
+  const r=letter.getBoundingClientRect(),top=Math.max(r.top,0),h=Math.min(r.bottom,H)-top;
+  const n=(navigator.hardwareConcurrency||4)<=4?1500:2200;
+  for(let i=0;i<n;i++)P.push({x:r.left+Math.random()*r.width,y:top+Math.random()*h,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,
+    a:Math.random()*Math.PI*2,f:i%4?1:Math.sqrt(Math.random()),s:4+Math.random()*7,img:S[i%9]});
+  letter.style.opacity=0;later(1200,()=>letter.style.visibility='hidden');
+  t0=performance.now();requestAnimationFrame(draw);
+};
+
+function draw(now){
+  const t=(now-t0)/1000;
+  phase=t<3?0:t<8?1:t<13?2:3;
+  const k=Math.min(W,H*.8)/38*(1+.06*Math.max(0,Math.sin(t*5))**4);
+  x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);
+  x.globalCompositeOperation='lighter';
+  P.forEach((p,i)=>{
+    if(!phase){
+      p.vx=(p.vx-(p.y-H/2)*.0006+Math.sin(p.y*.02+t*2)*.12)*.96;
+      p.vy=(p.vy+(p.x-W/2)*.0006+Math.cos(p.x*.02+t*2)*.12)*.96;
+    }else{
+      let tx,ty;
+      if(phase===1){
+        tx=W/2+16*Math.sin(p.a)**3*k*p.f;
+        ty=H*.43-(13*Math.cos(p.a)-5*Math.cos(2*p.a)-2*Math.cos(3*p.a)-Math.cos(4*p.a))*k*p.f;
+      }else{const w=words[phase-2];[tx,ty]=w[i%w.length]||[W/2,H/2]}
+      p.vx=(p.vx+(tx-p.x)*.018)*.85;p.vy=(p.vy+(ty-p.y)*.018)*.85;
+    }
+    p.x+=p.vx;p.y+=p.vy;
+    const d=p.s*(phase>1?.7:1)*(1+.35*Math.sin(t*4+p.a*7));
+    x.globalAlpha=phase>1?.75:.9;
+    x.drawImage(p.img,p.x-d/2,p.y-d/2,d,d);
+  });
+  requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
